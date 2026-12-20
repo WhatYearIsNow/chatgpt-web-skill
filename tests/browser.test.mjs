@@ -143,6 +143,14 @@ async function fixture(t, { command, http, handshake = true, destroyUpgrade = fa
   return { base, ws: base.replace('http:', 'ws:'), requests, sockets };
 }
 
+test('CDPClient.connect accepts a WHATWG URL endpoint object (regression: the handshake never settled on Node 24 with a URL object)', async (t) => {
+  const server = await fixture(t);
+  const client = await CDPClient.connect(new URL(server.ws));
+  t.after(() => client.close());
+  const reply = await client.call('Browser.getVersion', {}, null, 2000);
+  assert.deepEqual(reply, {});
+});
+
 test('endpoint validation accepts local HTTP/WS and rejects remote, credentials and fragments', () => {
   for (const url of [
     'http://localhost:9222',
