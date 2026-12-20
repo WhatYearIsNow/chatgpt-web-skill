@@ -9,7 +9,11 @@ export function fixture({
   body = '',
   draft = '',
   attachment = false,
+  hiddenTemplate = false, // 水合期短暂出现的隐藏附件占位模板（不算附件）
 } = {}) {
+  const renderedChip = { closest: () => null, getClientRects: () => [{}] };
+  const hiddenChip = { closest: (s) => (s === '[hidden]' ? {} : null), getClientRects: () => [] };
+  const chips = [...(attachment ? [renderedChip] : []), ...(hiddenTemplate ? [hiddenChip] : [])];
   const element = (spec) => ({
     innerText: spec.text || '',
     textContent: spec.raw ?? spec.text ?? '',
@@ -29,12 +33,13 @@ export function fixture({
       if (selector === SEL.assistant) return assistantNodes;
       if (selector === SEL.turn) return turns;
       if (selector === 'button') return buttons;
+      if (selector === SEL.attachChip) return chips;
       throw new Error(`夹具没有实现选择器：${selector}`);
     },
     querySelector(selector) {
       if (selector.startsWith('textarea')) return { value: draft };
       if (selector === '[contenteditable="true"]') return null;
-      if (selector === SEL.attachChip) return attachment ? {} : null;
+      if (selector === SEL.attachChip) return attachment ? renderedChip : null;
       throw new Error(`夹具没有实现选择器：${selector}`);
     },
   };

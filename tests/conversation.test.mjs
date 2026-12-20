@@ -50,6 +50,13 @@ test('空闲 composer 通过；已有草稿、附件、正在生成分别拒绝'
     await assert.rejects(assertIdleComposer(fixture(state)), /已中止/);
 });
 
+test('水合期短暂出现的隐藏附件占位模板不算附件；真实附件条仍拒绝', async () => {
+  // 2026-12-20 实测：新标签页加载后约 0.6–2.2s 内 DOM 里存在
+  // <div hidden>…<button aria-label="Remove image">，旧判据把每次生图都误判为“有附件”而中止。
+  await assertIdleComposer(fixture({ hiddenTemplate: true }));
+  await assert.rejects(assertIdleComposer(fixture({ hiddenTemplate: true, attachment: true })), /已中止/);
+});
+
 test('探测失败不会被当作没有草稿', async () => {
   await assert.rejects(
     assertIdleComposer({
